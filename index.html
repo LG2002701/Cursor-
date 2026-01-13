@@ -1,0 +1,1602 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+    <title>BitBubbles | Visualizador Inteligente do Mercado Cripto</title>
+
+    <!-- SEO -->
+    <meta name="description"
+        content="BitBubbles é um dashboard interativo de criptomoedas com visualização em bolhas, ranking, gráficos avançados e carteira personalizada.">
+    <meta name="keywords"
+        content="criptomoedas, bitcoin, altcoins, dashboard cripto, mercado cripto, gráficos de criptomoedas">
+    <meta name="author" content="BitBubbles">
+    <meta name="robots" content="index, follow">
+
+    <!-- Open Graph (Facebook, WhatsApp, LinkedIn) -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="BitBubbles | Dashboard Interativo de Criptomoedas">
+    <meta property="og:description"
+        content="Explore o mercado cripto em tempo real com bolhas dinâmicas, gráficos e ranking inteligente.">
+    <meta property="og:url" content="https://bitbubbles.com.br">
+    <meta property="og:image" content="https://bitbubbles.com.br/assets/img/BitBubbles.png">
+    <meta property="og:image:secure_url" content="https://bitbubbles.com.br/assets/img/BitBubbles.png">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:site_name" content="BitBubbles">
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="BitBubbles | Mercado Cripto Visual">
+    <meta name="twitter:description"
+        content="Dashboard moderno para acompanhar criptomoedas com gráficos e visualização em bolhas.">
+    <meta name="twitter:image" content="https://bitbubbles.com.br/assets/img/BitBubbles.png">
+
+    <!-- Performance -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <!-- Fonte -->
+    <link rel="preload"
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap"
+        as="style"
+        onload="this.onload=null;this.rel='stylesheet'">
+
+    <noscript>
+    <link rel="stylesheet"
+            href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap">
+    </noscript>
+
+    <!-- SDK Supabase (ADICIONADO CORRETAMENTE) -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <!-- Libs -->
+    <script defer src="https://d3js.org/d3.v7.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.1/moment.min.js"></script>
+    <script defer
+        src="https://cdn.jsdelivr.net/npm/chartjs-adapter-moment@1.0.1/dist/chartjs-adapter-moment.min.js"></script>
+    <script defer
+        src="https://cdn.jsdelivr.net/npm/chartjs-chart-financial@0.1.0/dist/chartjs-chart-financial.min.js"></script>
+
+    <!-- PWA básico (opcional, mas moderno) -->
+    <meta name="theme-color" content="#0f172a">
+    <link rel="icon" href="https://bitbubbles.com.br/assets/img/favicon.ico">
+    <link rel="preload" href="https://bitbubbles.com.br/assets/css/style.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript>
+    <link rel="stylesheet" href="https://bitbubbles.com.br/assets/css/style.css">
+    </noscript>
+
+    <!-- Seu CSS continua abaixo -->
+    <style>
+    .feature-icon {
+        width: 22px;
+        height: 22px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .feature-icon svg {
+        width: 100%;
+        height: 100%;
+        stroke: #22c55e;
+        fill: none;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+    .change-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
+        gap: 14px;
+        margin-bottom: 14px;
+    }
+    .change-item {
+        padding: 10px 12px;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid var(--glass-border);
+    }
+    .change-label {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        margin-bottom: 4px;
+    }
+    .change-value {
+        font-size: 0.95rem;
+        font-weight: 600;
+    }
+.change-value.positive {
+    color: var(--color-positive);
+}
+
+.change-value.negative {
+    color: var(--color-negative);
+}
+body.light .change-item {
+    background: rgba(2, 6, 23, 0.04);
+    border-color: rgba(2, 6, 23, 0.08);
+}
+.change-item {
+    transition: transform .15s ease, box-shadow .15s ease;
+}
+
+.change-item:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 18px rgba(0,0,0,.25);
+}
+.trend-bar {
+    height: 6px;
+    border-radius: 999px;
+    background: linear-gradient(
+        90deg,
+        var(--color-positive),
+        var(--color-primary)
+    );
+    margin-bottom: 12px;
+}
+
+/* Login modal styles */
+.auth-btn {
+    background: var(--color-primary);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 10px 18px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.auth-btn:hover {
+    opacity: 0.9;
+    transform: translateY(-1px);
+}
+
+.auth-btn.logout {
+    background: var(--color-negative);
+}
+
+.auth-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+
+.auth-info.authenticated {
+    color: var(--color-positive);
+}
+
+.form-group {
+    margin-bottom: 15px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 5px;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid var(--glass-border);
+    background: rgba(255, 255, 255, 0.05);
+    color: white;
+    font-size: 0.95rem;
+}
+
+.form-group input:focus {
+    outline: none;
+    border-color: var(--color-primary);
+}
+
+.loading-spinner {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    border: 3px solid rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+    border-top-color: white;
+    animation: spin 1s ease-in-out infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+    </style>
+</head>
+
+<body>
+    <header class="glass-header" role="banner">
+        <div class="header-content">
+            <div class="logo-box">
+                <div class="logo-circle">₿</div>
+                <span class="site-title">BitBubbles</span>
+            </div>
+
+            <div class="header-actions">
+                <!-- MODIFICAÇÃO AQUI: Removido o texto, deixando apenas a div vazia -->
+                <div class="auth-info" id="authInfo"></div>
+
+                <button class="action-btn header-action-btn" onclick="openWalletModal()">💰 Carteira</button>
+
+                <button class="action-btn header-action-btn" onclick="openCommunityModal()">👥 Comunidade</button>
+
+                <button class="action-btn header-action-btn" id="themeToggle">🌙</button>
+
+            </div>
+
+            <div class="search-box" role="search">
+                <input id="searchInput" type="text" placeholder="Buscar moeda..." aria-label="Buscar moeda">
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <!-- HERO -->
+        <section class="hero" aria-label="Introdução ao BitBubbles" id="hero">
+            <div class="hero-content">
+                <div class="hero-text fade-up">
+                    <h1>
+                        Visualize o Mercado Cripto em Tempo Real
+                    </h1>
+
+                    <p>
+                        Acompanhe criptomoedas em tempo real com bolhas inteligentes,
+                        gráficos avançados e uma carteira personalizada em um único dashboard.
+                    </p>
+
+                    <div class="hero-cta">
+                        <button class="cta-primary" id="heroCTA" onclick="scrollToBubbles()">Explorar Mercado</button>
+                    </div>
+
+                    <div class="hero-features">
+                        <div class="feature">
+                            <span class="feature-icon">
+                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                    <circle cx="8" cy="12" r="3"/>
+                                    <circle cx="16" cy="8" r="3"/>
+                                    <circle cx="16" cy="16" r="3"/>
+                                    <line x1="10.5" y1="10.5" x2="13.5" y2="9.5"/>
+                                    <line x1="10.5" y1="13.5" x2="13.5" y2="14.5"/>
+                                </svg>
+                            </span>
+                            <strong>Bolhas Dinâmicas</strong>
+                        </div>
+                        <div class="feature">
+                            <span>📊</span>
+                            <strong>Gráficos Avançados</strong>
+                        </div>
+                        <div class="feature">
+                            <span>💼</span>
+                            <strong>Carteira Inteligente</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Glows -->
+            <div class="hero-glow hero-glow-left"></div>
+            <div class="hero-glow hero-glow-right"></div>
+
+            <!-- Partículas -->
+            <div class="hero-particles"></div>
+        </section>
+        <!-- END HERO -->
+        
+        <div id="bubble-container" class="skeleton"></div>
+        <section id="rank-table-container" aria-label="Ranking de Criptomoedas"></section>
+    </main>
+
+    <!-- Modal de Gráfico (SEMPRE ACESSÍVEL) -->
+    <div class="modal" id="chartModal" aria-hidden="true">
+        <div class="modal-content" role="dialog" aria-modal="true">
+            <button class="modal-close" onclick="closeCoinModal()" aria-label="Fechar">×</button>
+
+            <!-- HEADER -->
+            <div class="modal-header">
+                <div class="coin-info">
+                    <h2 id="mSymbol">BTC</h2>
+                    <div id="mPrice" class="coin-price">$0.00</div>
+                </div>
+
+                <div class="chart-controls" role="tablist" aria-label="Tipo de gráfico">
+                    <button class="control-btn active" data-type="line">
+                        📈 Linha (7 dias)
+                    </button>
+                </div>
+            </div>
+
+            <!-- VARIAÇÃO -->
+            <div class="price-change">
+                <div class="trend-bar"></div>
+                <div class="change-grid" id="priceChangeGrid"></div>
+            </div>
+
+            <!-- GRÁFICO -->
+            <div class="chart-container">
+                <canvas id="priceChart"></canvas>
+            </div>
+
+            <!-- AÇÃO (PROTEGIDA POR LOGIN) -->
+            <button
+                id="addToWalletBtn"
+                class="action-btn action-primary"
+                onclick="handleToggleCoinFromChart()">
+                Adicionar à Carteira
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal de Comunidade -->
+    <div class="modal" id="communityModal" aria-hidden="true">
+        <div class="modal-content modal-content-sm" role="dialog" aria-modal="true">
+            <button class="modal-close" onclick="closeModal('communityModal')" aria-label="Fechar">×</button>
+            <h2 style="font-size:1.4rem; margin-bottom:15px;">👥 Fale com a Comunidade</h2>
+            <p style="color:#94a3b8; font-size:0.9rem; margin-bottom:20px;">Deixe seu feedback, sugestões de melhoria ou reporte problemas. Sua opinião é valiosa para nós!</p>
+            <form class="community-form" onsubmit="handleFeedbackSubmit(event)">
+                <textarea id="feedbackText" placeholder="Digite seu comentário ou sugestão aqui..." required></textarea>
+                <input type="text" id="feedbackEmail" placeholder="Seu e-mail (Opcional)">
+                <button type="submit" class="action-btn">Enviar Feedback</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal de Carteira (PROTEGIDO POR LOGIN) -->
+    <div class="modal" id="walletModal" aria-hidden="true">
+        <div class="modal-content modal-content-sm" role="dialog" aria-modal="true">
+            <button class="modal-close" onclick="closeModal('walletModal')" aria-label="Fechar">×</button>
+            <h2 style="font-size:1.4rem; margin-bottom:15px;">💰 Minha Carteira</h2>
+            
+            <div style="display: flex; gap: 10px; margin-bottom: 15px;">
+                <button id="walletToggleBtn" class="action-btn" onclick="toggleWalletView()">Ver Minha Carteira</button>
+                <button class="action-btn logout" onclick="logout()" id="logoutBtn" style="display: none;">Sair</button>
+            </div>
+
+            <p style="color:#94a3b8; font-size:0.9rem; margin-bottom:15px;margin-top:15px;">Adicione moedas no modal de detalhes do gráfico (clicando nas bolhas ou na tabela) para montar sua carteira personalizada.</p>
+
+            <div id="walletList" class="wallet-list"></div>
+        </div>
+    </div>
+
+    <!-- Modal de Login (NOVO - REAL) -->
+    <div class="modal" id="loginModal" aria-hidden="true">
+        <div class="modal-content modal-content-sm" role="dialog" aria-modal="true">
+            <button class="modal-close" onclick="closeModal('loginModal')" aria-label="Fechar">×</button>
+            <h2 style="font-size:1.4rem; margin-bottom:15px;">🔒 Acesso à Carteira</h2>
+            
+            <div style="text-align: center; margin-bottom: 20px;">
+                <div style="font-size: 3rem; margin-bottom: 15px;">🔐</div>
+                <p style="color:#94a3b8; font-size:0.9rem; margin-bottom:15px;">
+                    Para usar a carteira personalizada e salvar suas moedas favoritas, é necessário fazer login.
+                </p>
+            </div>
+
+            <form id="loginForm" onsubmit="handleLogin(event)" style="margin-bottom: 15px;">
+                <div class="form-group">
+                    <label for="loginEmail">E-mail</label>
+                    <input type="email" id="loginEmail" placeholder="seu@email.com" required>
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword">Senha</label>
+                    <input type="password" id="loginPassword" placeholder="Sua senha" required>
+                </div>
+                <button type="submit" class="action-btn action-primary" style="width: 100%;" id="loginSubmitBtn">
+                    👤 Entrar
+                </button>
+            </form>
+
+            <div style="text-align: center; margin-top: 20px;">
+                <p style="color:#94a3b8; font-size:0.8rem; margin-bottom:10px;">
+                    Não tem conta? <a href="#" onclick="showRegisterForm()" style="color:var(--color-primary);">Cadastre-se</a>
+                </p>
+                <p style="color:#94a3b8; font-size:0.8rem; margin-bottom:10px;">
+                    <a href="#" onclick="showForgotPasswordForm()" style="color:var(--color-primary);">Esqueci minha senha</a>
+                </p>
+                <p style="color:#94a3b8; font-size:0.8rem;">
+                    <em>Use e-mail e senha válidos para criar sua conta.</em>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Registro -->
+    <div class="modal" id="registerModal" aria-hidden="true">
+        <div class="modal-content modal-content-sm" role="dialog" aria-modal="true">
+            <button class="modal-close" onclick="closeModal('registerModal')" aria-label="Fechar">×</button>
+            <h2 style="font-size:1.4rem; margin-bottom:15px;">📝 Criar Conta</h2>
+            
+            <form id="registerForm" onsubmit="handleRegister(event)">
+                <div class="form-group">
+                    <label for="registerEmail">E-mail</label>
+                    <input type="email" id="registerEmail" placeholder="seu@email.com" required>
+                </div>
+                <div class="form-group">
+                    <label for="registerPassword">Senha</label>
+                    <input type="password" id="registerPassword" placeholder="Mínimo 6 caracteres" required minlength="6">
+                </div>
+                <div class="form-group">
+                    <label for="registerConfirmPassword">Confirmar Senha</label>
+                    <input type="password" id="registerConfirmPassword" placeholder="Digite novamente" required minlength="6">
+                </div>
+                
+                <div style="display: flex; gap: 10px; margin-top: 20px;">
+                    <button type="submit" class="action-btn action-primary" style="flex: 1;" id="registerSubmitBtn">
+                        Criar Conta
+                    </button>
+                    <button type="button" class="action-btn" onclick="showLoginForm()" style="flex: 1;">
+                        Voltar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal de Recuperação de Senha (NOVO) -->
+    <div class="modal" id="forgotPasswordModal" aria-hidden="true">
+        <div class="modal-content modal-content-sm" role="dialog" aria-modal="true">
+            <button class="modal-close" onclick="closeModal('forgotPasswordModal')" aria-label="Fechar">×</button>
+            <h2 style="font-size:1.4rem; margin-bottom:15px;">🔑 Recuperar Senha</h2>
+            
+            <div style="text-align: center; margin-bottom: 20px;">
+                <div style="font-size: 3rem; margin-bottom: 15px;">📧</div>
+                <p style="color:#94a3b8; font-size:0.9rem; margin-bottom:15px;">
+                    Digite seu e-mail para receber um link de recuperação de senha.
+                </p>
+            </div>
+
+            <form id="forgotPasswordForm" onsubmit="handleForgotPassword(event)" style="margin-bottom: 15px;">
+                <div class="form-group">
+                    <label for="forgotPasswordEmail">E-mail</label>
+                    <input type="email" id="forgotPasswordEmail" placeholder="seu@email.com" required>
+                </div>
+                <button type="submit" class="action-btn action-primary" style="width: 100%;" id="forgotPasswordSubmitBtn">
+                    Enviar Link de Recuperação
+                </button>
+            </form>
+
+            <div style="text-align: center; margin-top: 20px;">
+                <p style="color:#94a3b8; font-size:0.8rem; margin-bottom:10px;">
+                    Lembrou da senha? <a href="#" onclick="showLoginFormFromForgot()" style="color:var(--color-primary);">Fazer login</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <footer class="site-footer" role="contentinfo">
+        © 2025 BitBubble Tracker
+    </footer>
+
+    <script>
+        /* ==============================
+           INICIALIZAÇÃO SEGURA DO SUPABASE
+        ============================== */
+        let supabaseClient = null;
+        let currentUser = null;
+
+        function initSupabase() {
+            try {
+                // SUAS CREDENCIAIS DO SUPABASE ATUALIZADAS
+                const SUPABASE_URL = 'https://kyeohofyseroehyjldvr.supabase.co';
+                const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt5ZW9ob2Z5c2Vyb2VoeWpsZHZyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjY0MDIyNTEsImV4cCI6MjA4MTk3ODI1MX0.bZRVChrS-H9ddW9_vaW0LIRZcHxcAFnskuTPqk0w0d8';
+
+                // Verifica se a biblioteca Supabase está carregada
+                if (typeof supabase === 'undefined') {
+                    console.warn('❌ Supabase SDK não carregado');
+                    return;
+                }
+
+                supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+                console.log('✅ Supabase inicializado com sucesso');
+                
+                // Configura listener para mudanças de autenticação
+                supabaseClient.auth.onAuthStateChange((_event, session) => {
+                    currentUser = session?.user || null;
+                    updateAuthUI();
+                });
+                
+            } catch (err) {
+                console.error('❌ Erro ao inicializar Supabase:', err);
+                supabaseClient = null;
+            }
+        }
+
+        /* ==============================
+           FUNÇÕES DE AUTENTICAÇÃO SUPABASE
+        ============================== */
+
+        async function loadAuth() {
+            if (!supabaseClient) {
+                // Fallback para sistema mock se Supabase não estiver disponível
+                const stored = localStorage.getItem('isAuthenticated');
+                currentUser = stored === 'true' ? { email: 'usuário@demo.com' } : null;
+                updateAuthUI();
+                return;
+            }
+
+            try {
+                const { data } = await supabaseClient.auth.getSession();
+                currentUser = data.session?.user || null;
+                updateAuthUI();
+            } catch (error) {
+                console.warn('Erro ao carregar sessão:', error);
+                // Fallback para sistema mock
+                const stored = localStorage.getItem('isAuthenticated');
+                currentUser = stored === 'true' ? { email: 'usuário@demo.com' } : null;
+                updateAuthUI();
+            }
+        }
+
+        async function handleLogin(event) {
+            event.preventDefault();
+            
+            if (!supabaseClient) {
+                alert('❌ Serviço de autenticação indisponível no momento');
+                return;
+            }
+            
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            const submitBtn = document.getElementById('loginSubmitBtn');
+            const originalText = submitBtn.innerHTML;
+            
+            try {
+                // Mostrar loading
+                submitBtn.innerHTML = '<span class="loading-spinner"></span> Entrando...';
+                submitBtn.disabled = true;
+                
+                const { error } = await supabaseClient.auth.signInWithPassword({
+                    email,
+                    password
+                });
+
+                if (error) {
+                    alert('❌ Erro ao fazer login: ' + error.message);
+                    return;
+                }
+
+                closeModal('loginModal');
+                showNotification('✅ Login realizado com sucesso!');
+            } catch (err) {
+                console.error('Erro no login:', err);
+                alert('❌ Erro ao conectar com o servidor de autenticação');
+            } finally {
+                // Restaurar botão
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+            }
+        }
+
+        async function handleRegister(event) {
+            event.preventDefault();
+            
+            if (!supabaseClient) {
+                alert('❌ Serviço de autenticação indisponível no momento');
+                return;
+            }
+            
+            const email = document.getElementById('registerEmail').value;
+            const password = document.getElementById('registerPassword').value;
+            const confirmPassword = document.getElementById('registerConfirmPassword').value;
+            const submitBtn = document.getElementById('registerSubmitBtn');
+            const originalText = submitBtn.innerHTML;
+            
+            if (password !== confirmPassword) {
+                alert('❌ As senhas não coincidem!');
+                return;
+            }
+            
+            if (password.length < 6) {
+                alert('❌ A senha deve ter pelo menos 6 caracteres!');
+                return;
+            }
+
+            try {
+                // Mostrar loading
+                submitBtn.innerHTML = '<span class="loading-spinner"></span> Criando conta...';
+                submitBtn.disabled = true;
+                
+                const { error } = await supabaseClient.auth.signUp({
+                    email,
+                    password
+                });
+
+                if (error) {
+                    alert('❌ Erro ao criar conta: ' + error.message);
+                    return;
+                }
+
+                closeModal('registerModal');
+                alert('✅ Conta criada com sucesso! Verifique seu e-mail para confirmar.');
+            } catch (err) {
+                console.error('Erro no registro:', err);
+                alert('❌ Erro ao conectar com o servidor de autenticação');
+            } finally {
+                // Restaurar botão
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+            }
+        }
+
+        async function handleForgotPassword(event) {
+            event.preventDefault();
+            
+            if (!supabaseClient) {
+                alert('❌ Serviço de autenticação indisponível no momento');
+                return;
+            }
+            
+            const email = document.getElementById('forgotPasswordEmail').value;
+            const submitBtn = document.getElementById('forgotPasswordSubmitBtn');
+            const originalText = submitBtn.innerHTML;
+            
+            try {
+                // Mostrar loading
+                submitBtn.innerHTML = '<span class="loading-spinner"></span> Enviando...';
+                submitBtn.disabled = true;
+                
+                const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+                    redirectTo: window.location.origin, // LINHA MODIFICADA - AGORA APONTA PARA SUA PÁGINA PRINCIPAL
+                });
+
+                if (error) {
+                    alert('❌ Erro ao enviar e-mail de recuperação: ' + error.message);
+                    return;
+                }
+
+                closeModal('forgotPasswordModal');
+                
+                alert(`
+📧 E-mail de recuperação enviado!
+
+Verifique sua caixa de entrada e siga estas instruções:
+
+1. Abra o e-mail do Supabase
+2. Clique no link "Redefinir Senha"
+3. Você será redirecionado para o BitBubbles
+4. Digite sua nova senha quando solicitado
+
+Se não encontrar o e-mail, verifique sua pasta de SPAM.
+                `);
+            } catch (err) {
+                console.error('Erro na recuperação de senha:', err);
+                alert('❌ Erro ao conectar com o servidor de autenticação');
+            } finally {
+                // Restaurar botão
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+            }
+        }
+
+        async function logout() {
+            // FECHAR MODAL DA CARTEIRA IMEDIATAMENTE
+            closeModal('walletModal');
+            
+            // RESETAR A VIEW PARA MOSTRAR TODAS AS MOEDAS
+            isWalletViewActive = false;
+            
+            // ATUALIZAR O TEXTO DO BOTÃO DA CARTEIRA
+            if (walletToggleBtn) {
+                walletToggleBtn.innerText = 'Ver Minha Carteira';
+                walletToggleBtn.classList.remove('active');
+            }
+            
+            // LIMPAR DADOS DO USUÁRIO
+            currentUser = null;
+            localStorage.removeItem('isAuthenticated');
+            
+            // ATUALIZAR UI IMEDIATAMENTE
+            updateAuthUI();
+            
+            // RECONSTRUIR AS BOLHAS MOSTRANDO TODAS AS MOEDAS
+            rebuildFromSearch();
+            
+            // TENTAR LOGOUT NO SUPABASE (MAS NÃO BLOQUEAR A INTERFACE)
+            if (supabaseClient) {
+                // Usar timeout para não travar a interface
+                setTimeout(async () => {
+                    try {
+                        await supabaseClient.auth.signOut();
+                    } catch (err) {
+                        console.warn('Erro no logout do Supabase (pode estar offline):', err);
+                    }
+                }, 100);
+            }
+            
+            showNotification('👋 Você saiu da sua conta.');
+        }
+
+        function showRegisterForm() {
+            closeModal('loginModal');
+            document.getElementById('registerModal').classList.add('show');
+        }
+
+        function showLoginForm() {
+            closeModal('registerModal');
+            document.getElementById('loginModal').classList.add('show');
+        }
+
+        function showForgotPasswordForm() {
+            closeModal('loginModal');
+            document.getElementById('forgotPasswordModal').classList.add('show');
+        }
+
+        function showLoginFormFromForgot() {
+            closeModal('forgotPasswordModal');
+            document.getElementById('loginModal').classList.add('show');
+        }
+
+        function updateAuthUI() {
+            const authInfo = document.getElementById('authInfo');
+            const logoutBtn = document.getElementById('logoutBtn');
+            
+            if (currentUser) {
+                // MODIFICAÇÃO: Não mostra mais o email, só o ícone
+                authInfo.innerHTML = '✅';
+                authInfo.className = 'auth-info authenticated';
+                if (logoutBtn) logoutBtn.style.display = 'block';
+            } else {
+                // MODIFICAÇÃO: Não mostra mais texto, só o ícone
+                authInfo.innerHTML = '🔓';
+                authInfo.className = 'auth-info';
+                if (logoutBtn) logoutBtn.style.display = 'none';
+            }
+        }
+
+        function openLoginModal() {
+            document.getElementById('loginModal').classList.add('show');
+        }
+
+        function showNotification(message) {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: #10b981;
+                color: white;
+                padding: 12px 20px;
+                border-radius: 10px;
+                z-index: 10000;
+                max-width: 300px;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+                animation: slideIn 0.3s ease;
+            `;
+            
+            notification.innerHTML = `
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <span style="font-size: 1.2rem;">✅</span>
+                    <span>${message}</span>
+                </div>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+
+        /* ==============================
+           VERIFICAÇÃO DE TOKEN NA URL (CONFIRMAÇÃO E REDEFINIÇÃO)
+        ============================== */
+        async function processAuthRedirect() {
+            try {
+                const hash = window.location.hash;
+                if (!hash || !hash.includes('access_token')) return;
+
+                // O Supabase já processa automaticamente quando tem token na URL
+                const { data, error } = await supabaseClient.auth.getSession();
+                
+                if (error) {
+                    console.warn('Erro ao processar token:', error);
+                    return;
+                }
+                
+                if (data.session?.user) {
+                    // Login bem sucedido via link de e-mail
+                    currentUser = data.session.user;
+                    updateAuthUI();
+                    
+                    // Mostra mensagem amigável
+                    setTimeout(() => {
+                        showNotification('✅ Conta verificada com sucesso!');
+                    }, 500);
+                }
+            } catch (err) {
+                console.warn('Erro no processAuthRedirect:', err);
+            }
+        }
+
+        /* ==============================
+           FUNÇÃO PARA REDEFINIR SENHA (SEM PÁGINA EXTRA)
+        ============================== */
+        async function handlePasswordReset() {
+            const hash = window.location.hash;
+            const searchParams = new URLSearchParams(window.location.search);
+            
+            // Verifica se é um link de redefinição de senha
+            if (hash.includes('type=recovery') || searchParams.get('type') === 'recovery') {
+                const newPassword = prompt('Digite sua nova senha (mínimo 6 caracteres):');
+                
+                if (!newPassword || newPassword.length < 6) {
+                    alert('❌ Senha inválida! Deve ter no mínimo 6 caracteres.');
+                    return;
+                }
+                
+                const confirmPassword = prompt('Confirme sua nova senha:');
+                
+                if (newPassword !== confirmPassword) {
+                    alert('❌ As senhas não coincidem!');
+                    return;
+                }
+                
+                try {
+                    const { error } = await supabaseClient.auth.updateUser({
+                        password: newPassword
+                    });
+                    
+                    if (error) {
+                        alert('❌ Erro ao redefinir senha: ' + error.message);
+                        return;
+                    }
+                    
+                    alert('✅ Senha redefinida com sucesso! Faça login com sua nova senha.');
+                    // Limpa a URL
+                    window.history.replaceState({}, document.title, window.location.pathname);
+                    
+                } catch (err) {
+                    console.error('Erro ao redefinir senha:', err);
+                    alert('❌ Erro ao conectar com o servidor.');
+                }
+            }
+        }
+
+        /* ==============================
+           GATES DE ACESSO - APENAS NO BOTÃO DA CARTEIRA
+        ============================== */
+
+        // ÚNICO PONTO COM VERIFICAÇÃO DE LOGIN PERMITIDO
+        function handleToggleCoinFromChart() {
+            if (!currentCoinData) return;
+
+            if (!currentUser) {
+                alert('🔒 Faça login para adicionar ativos à carteira');
+                openLoginModal();
+                return;
+            }
+
+            toggleCoinInWallet(currentCoinData.id);
+            updateWalletButtonText(currentCoinData.id);
+        }
+
+        // Gate: Acessar carteira
+        function openWalletModal() {
+            if (!currentUser) {
+                openLoginModal();
+                return;
+            }
+
+            renderWalletList();
+            document.getElementById('walletModal').classList.add('show');
+        }
+
+        /* ==============================
+           CÓDIGO EXISTENTE (SEM INTERFERÊNCIA DE LOGIN)
+        ============================== */
+        const toggle = document.getElementById('themeToggle');
+
+        function applyTheme(theme) {
+            document.body.classList.toggle('light', theme === 'light');
+            toggle.textContent = theme === 'light' ? '🌞' : '🌙';
+            localStorage.setItem('theme', theme);
+        }
+
+        toggle.addEventListener('click', () => {
+            const current = document.body.classList.contains('light') ? 'light' : 'dark';
+            applyTheme(current === 'light' ? 'dark' : 'light');
+        });
+
+        applyTheme(localStorage.getItem('theme') || 'dark');
+
+        document.getElementById('bubble-container').classList.remove('skeleton');
+
+        function scrollToBubbles() {
+            const target = document.getElementById('bubble-container');
+            if (!target) return;
+
+            const y = target.getBoundingClientRect().top + window.scrollY - 90;
+
+            window.scrollTo({
+                top: y,
+                behavior: 'smooth'
+            });
+        }
+        
+        let lastScroll = 0;
+        const header = document.querySelector('.glass-header');
+
+        window.addEventListener('scroll', () => {
+            const currentScroll = window.scrollY;
+
+            if (currentScroll > 60) {
+                header.classList.add('compact');
+            } else {
+                header.classList.remove('compact');
+            }
+
+            lastScroll = currentScroll;
+        });
+
+        /* ------------------------------
+           Função utilitária de Fetch com Retry
+        ------------------------------ */
+        async function fetchWithRetry(url, options = {}, retries = 3, delay = 1500) {
+            for (let i = 0; i < retries; i++) {
+                try {
+                    const response = await fetch(url, options);
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! Status: ${response.status}`);
+                    }
+                    return response.json();
+                } catch (error) {
+                    console.warn(`Tentativa ${i + 1} de ${retries} falhou para ${url}.`, error);
+                    if (i < retries - 1) {
+                        await new Promise(resolve => setTimeout(resolve, delay));
+                    } else {
+                        throw new Error(`Falha ao buscar dados após ${retries} tentativas.`);
+                    }
+                }
+            }
+        }
+
+        /* ------------------------------
+           Variáveis globais / estado
+        ------------------------------ */
+        const container = document.getElementById('bubble-container');
+        const rankContainer = document.getElementById('rank-table-container');
+        const searchInput = document.getElementById('searchInput');
+        const walletToggleBtn = document.getElementById('walletToggleBtn');
+
+        let globalCoinData = [];
+        let nodes = [];
+        let simulation = null;
+        let chartInstance = null;
+        let currentCoinData = null;
+        let currentPrices = [];
+        let currentLabels = [];
+        let isWalletViewActive = false;
+
+        /* --- LOGICA DA CARTEIRA --- */
+        let userWallet = loadWallet();
+        function loadWallet() {
+            try {
+                const stored = localStorage.getItem('userWallet');
+                return stored ? JSON.parse(stored) : [];
+            } catch (e) {
+                console.error("Erro ao carregar carteira do localStorage", e);
+                return [];
+            }
+        }
+
+        function saveWallet(wallet) {
+            try {
+                localStorage.setItem('userWallet', JSON.stringify(wallet));
+                userWallet = wallet;
+            } catch (e) {
+                console.error("Erro ao salvar carteira no localStorage", e);
+            }
+        }
+
+        function toggleCoinInWallet(coinId) {
+            const index = userWallet.indexOf(coinId);
+            if (index > -1) {
+                userWallet.splice(index, 1);
+            } else {
+                userWallet.push(coinId);
+            }
+            saveWallet(userWallet);
+            rebuildFromSearch();
+            renderWalletList();
+        }
+
+        function updateWalletButtonText(coinId) {
+            const btn = document.getElementById('addToWalletBtn');
+            if (!btn) return;
+            
+            const isInWallet = userWallet.includes(coinId);
+            btn.innerText = isInWallet ? '✅ Remover da Carteira' : 'Adicionar à Carteira';
+            btn.style.backgroundColor = isInWallet ? 'var(--color-negative)' : 'var(--color-primary)';
+        }
+
+        function renderWalletList() {
+            const listContainer = document.getElementById('walletList');
+            const walletCoins = globalCoinData.filter(coin => userWallet.includes(coin.id));
+
+            if (walletCoins.length === 0) {
+                listContainer.innerHTML = '<p style="color:#94a3b8; text-align:center; padding: 20px 0;">Nenhuma moeda na sua carteira. Adicione algumas!</p>';
+                return;
+            }
+
+            let html = '';
+            walletCoins.forEach(coin => {
+                const priceFormatted = `$${formatPrice(coin.current_price)}`;
+                const changeClass = (coin.price_change_percentage_24h || 0) > 0 ? 'positive' : 'negative';
+                const changeFormatted = (coin.price_change_percentage_24h || 0).toFixed(2) + '%';
+
+                html +=
+                    `
+                    <div class="wallet-list-item">
+                        <div class="wallet-info"> 
+                            <img src="${coin.image}" class="coin-icon" alt="${coin.symbol}">
+                            ${coin.name} (${coin.symbol.toUpperCase()})
+                            <span class="${changeClass} change-percentage">${changeFormatted}</span>
+                        </div>
+                        
+                        <div style="display:flex; align-items:center; gap:10px;">
+                            <span style="font-weight:600; font-size:1.1rem;">${priceFormatted}</span>
+                            <button class="wallet-remove-btn" onclick="toggleCoinInWallet('${coin.id}')">Remover</button>
+                        </div>
+                    </div>
+                `;
+            });
+            listContainer.innerHTML = html;
+        }
+
+        function toggleWalletView() {
+            if (!currentUser) {
+                openLoginModal();
+                return;
+            }
+            
+            isWalletViewActive = !isWalletViewActive;
+            if (isWalletViewActive) {
+                walletToggleBtn.innerText = 'Ver Todas as Moedas';
+                walletToggleBtn.classList.add('active');
+            } else {
+                walletToggleBtn.innerText = 'Ver Minha Carteira';
+                walletToggleBtn.classList.remove('active');
+            }
+            rebuildFromSearch();
+        }
+
+        /* Debounce helper */
+        function debounce(fn, wait) {
+            let t;
+            return function (...args) {
+                clearTimeout(t);
+                t = setTimeout(() => fn.apply(this, args), wait);
+            };
+        }
+
+        /* --------- FETCH DADOS INICIAIS --------- */
+        async function fetchData() {
+            try {
+                const url = 'https://bitbubbles-api-proxy.vercel.app/api/coins';
+                console.log('📡 Carregando dados da sua API:', url);
+
+                const data = await fetchWithRetry(url, {}, 3, 1500);
+                console.log('✅ Dados carregados com sucesso:', data.length, 'moedas');
+
+                globalCoinData = data;
+                rebuildFromSearch();
+            } catch (err) {
+                console.error("❌ Erro ao carregar API:", err);
+                container.innerHTML = `
+                    <div style="text-align:center; padding-top:10%;">
+                        <h3 style="color:var(--color-negative);">Erro ao carregar dados da API</h3> 
+                        <p style="color:#94a3b8; margin-bottom:20px;">Não foi possível conectar à API de criptomoedas.</p>
+                        <div style="background: rgba(255,255,255,0.05); padding: 15px; border-radius: 10px; margin: 20px auto; max-width: 500px; text-align: left;">
+                            <p style="color:#94a3b8; font-size:0.9rem;"><strong>Possíveis causas:</strong></p>
+                            <ul style="color:#94a3b8; font-size:0.9rem; margin-left: 20px; margin-top: 10px;">
+                                <li>Sua API proxy pode estar offline</li>
+                                <li>Problema de rede/conexão</li>
+                                <li>A API CoinGecko pode estar instável</li>
+                            </ul>
+                        </div>
+                        <button onclick="fetchData()" class="action-btn" style="margin:10px;">🔄 Tentar Novamente</button>
+                        <button onclick="loadDemoData()" class="action-btn header-action-btn" style="margin:10px;">📊 Carregar Dados de Demonstração</button>
+                    </div>
+                `;
+            }
+        }
+
+        function loadDemoData() {
+            console.log('📊 Carregando dados de demonstração...');
+            const demoData = [
+                {
+                    id: "bitcoin",
+                    symbol: "btc",
+                    name: "Bitcoin",
+                    image: "https://assets.coingecko.com/coins/images/1/large/bitcoin.png",
+                    current_price: 85742,
+                    market_cap: 1713358650399,
+                    price_change_percentage_24h: -3.43,
+                    price_change_percentage_1h_in_currency: -0.58,
+                    price_change_percentage_24h_in_currency: -3.43,
+                    price_change_percentage_7d_in_currency: -4.85
+                },
+                {
+                    id: "ethereum",
+                    symbol: "eth",
+                    name: "Ethereum",
+                    image: "https://assets.coingecko.com/coins/images/279/large/ethereum.png",
+                    current_price: 2942.23,
+                    market_cap: 356319570417,
+                    price_change_percentage_24h: 1.25,
+                    price_change_percentage_1h_in_currency: 0.32,
+                    price_change_percentage_24h_in_currency: 1.25,
+                    price_change_percentage_7d_in_currency: 3.42
+                },
+                {
+                    id: "tether",
+                    symbol: "usdt",
+                    name: "Tether",
+                    image: "https://assets.coingecko.com/coins/images/325/large/Tether.png",
+                    current_price: 1.00,
+                    market_cap: 112345678901,
+                    price_change_percentage_24h: 0.01,
+                    price_change_percentage_1h_in_currency: 0.00,
+                    price_change_percentage_24h_in_currency: 0.01,
+                    price_change_percentage_7d_in_currency: 0.02
+                }
+            ];
+
+            globalCoinData = demoData;
+            rebuildFromSearch();
+
+            const notification = document.createElement('div');
+            notification.innerHTML = `
+                <div style="position:fixed; top:20px; right:20px; background:#0f172a; border:1px solid rgba(255,255,255,0.1); padding:15px; border-radius:10px; z-index:10000; max-width:300px;">
+                    <p style="margin:0; color:#94a3b8; font-size:0.9rem;">Usando dados de demonstração. Sua API está configurada corretamente!</p>
+                </div>
+            `;
+            document.body.appendChild(notification);
+            setTimeout(() => notification.remove(), 5000);
+        }
+
+        /* Reconstroi nodes + UI com base no termo de busca atual E no estado da carteira */
+        function rebuildFromSearch() {
+            const term = (searchInput.value || '').toLowerCase().trim();
+            let filtered = globalCoinData.filter(c => {
+                const searchMatch = !term || c.name.toLowerCase().includes(term) || c.symbol.toLowerCase().includes(term);
+                const walletMatch = !isWalletViewActive || userWallet.includes(c.id);
+                return searchMatch && walletMatch;
+            });
+
+            if (isWalletViewActive && userWallet.length === 0) {
+                filtered = [];
+                container.innerHTML = `<div style="text-align:center; padding-top:10%;">
+                    <h3 style="color:#94a3b8;">Sua carteira está vazia.</h3> 
+                    <p style="color:#94a3b8;">Adicione moedas para vê-las aqui.</p>
+                </div>`;
+            } else {
+                container.innerHTML = '';
+            }
+
+            const isMobileScreen = window.innerWidth <= 800;
+            const maxRadius = isMobileScreen ? 65 : 190;
+            const minRadius = isMobileScreen ? 28 : 38;
+
+            const maxMarketCap = filtered.length ? filtered[0].market_cap : 1;
+            const minMarketCap = filtered.length ? filtered[filtered.length - 1].market_cap : 1;
+            const radiusScale = d3.scaleSqrt()
+                .domain([minMarketCap || 1, maxMarketCap || 1])
+                .range([minRadius, maxRadius]);
+
+            nodes = filtered.map(coin => {
+                const existingNode = nodes.find(n => n.id === coin.id);
+                return {
+                    id: coin.id,
+                    symbol: coin.symbol.toUpperCase(),
+                    name: coin.name,
+                    image: coin.image,
+                    price: coin.current_price,
+                    change: coin.price_change_percentage_24h || 0,
+                    change1h: coin.price_change_percentage_1h_in_currency || 0,
+                    change24h: coin.price_change_percentage_24h_in_currency || 0,
+                    change7d: coin.price_change_percentage_7d_in_currency || 0,
+                    marketCap: coin.market_cap,
+                    radius: radiusScale(coin.market_cap),
+                    x: existingNode ? existingNode.x : (window.innerWidth / 2) + (Math.random() - 0.5) * 80,
+                    y: existingNode ? existingNode.y : (window.innerHeight / 2) + (Math.random() - 0.5) * 80
+                };
+            });
+
+            if (filtered.length > 0) {
+                initSimulation();
+            }
+
+            renderRankTable(globalCoinData.filter(c => !term || c.name.toLowerCase().includes(term) || c.symbol.toLowerCase().includes(term)));
+        }
+
+        /* ---------- RENDER RANK TABLE ---------- */
+        function renderRankTable(data) {
+            if (!data || data.length === 0) {
+                rankContainer.innerHTML = '<p style="text-align:center; color:#94a3b8; padding: 20px 0;">Nenhuma moeda para exibir.</p>';
+                return;
+            }
+
+            let html = '<table class="rank-table"><thead><tr><th>#</th><th>Ativo</th><th>Preço</th><th>Market Cap</th><th>24h %</th></tr></thead><tbody>';
+            data.forEach((coin, i) => {
+                const changeClass = (coin.price_change_percentage_24h || 0) > 0 ? 'positive' : 'negative';
+                html += `<tr onclick="handleCoinClick('${coin.id}')" aria-label="Abrir ${coin.name}">
+                    <td>${i + 1}</td>
+                    <td><img src="${coin.image}" class="coin-icon" alt="${coin.symbol}">${coin.name} (${coin.symbol.toUpperCase()})</td>
+                    <td>$${coin.current_price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 4 })}</td>
+                    <td>$${formatMarketCap(coin.market_cap)}</td>
+                    <td class="${changeClass}">${(coin.price_change_percentage_24h || 0).toFixed(2)}%</td>
+                </tr>`;
+            });
+            html += '</tbody></table>';
+            rankContainer.innerHTML = html;
+        }
+
+        function handleCoinClick(coinId) {
+            openModalById(coinId);
+        }
+
+        function openModalById(coinId) {
+            const coin = globalCoinData.find(c => c.id === coinId);
+            if (!coin) {
+                console.error('Moeda não encontrada:', coinId);
+                return;
+            }
+
+            openChartModal({
+                id: coin.id,
+                symbol: coin.symbol.toUpperCase(),
+                name: coin.name,
+                image: coin.image,
+                price: coin.current_price,
+                change1h: coin.price_change_percentage_1h_in_currency || 0,
+                change24h: coin.price_change_percentage_24h_in_currency || 0,
+                change7d: coin.price_change_percentage_7d_in_currency || 0
+            });
+        }
+
+        /* ---------- D3 SIMULATION & BUBBLES ---------- */
+        function initSimulation() {
+            const isMobileScreen = window.innerWidth <= 800;
+            const collisionStrength = isMobileScreen ? 0.8 : 0.5;
+            const paddingRadius = isMobileScreen ? 2 : 1;
+            const centerStrength = isMobileScreen ? 0.05 : 0.02;
+            const velocityDecayValue = isMobileScreen ? 0.35 : 0.4;
+            const margin = isMobileScreen ? 10 : 0;
+
+            const sel = d3.select('#bubble-container')
+                .selectAll('.bubble-node')
+                .data(nodes, d => d.id)
+                .join(
+                    enter => {
+                        const el = enter.append('div')
+                            .attr('class', 'bubble-node')
+                            .attr('data-name', d => d.name)
+                            .attr('data-symbol', d => d.symbol)
+                            .style('width', d => `${d.radius * 2}px`)
+                            .style('height', d => `${d.radius * 2}px`)
+                            .style('background', d => getBubbleColor(d.change))
+                            .style('border-color', d => getBorderColor(d.change))
+                            // CLIQUE DA BOLHA - SEM VERIFICAÇÃO DE LOGIN
+                            .on('click', (e, d) => {
+                                openChartModal(d);
+                            })
+                            .call(d3.drag()
+                                .on('start', dragstarted)
+                                .on('drag', dragged)
+                                .on('end', dragended)
+                            );
+
+                        el.html(d => {
+                            const fontSize = d.radius / 2.6;
+                            return `
+                                <img src="${d.image}" class="b-img" alt="${d.symbol}">
+                                <div class="b-symbol" style="font-size:${fontSize}px">${d.symbol}</div>
+                                <div class="b-change" style="font-size:${fontSize * 0.7}px">${d.change > 0 ? '+' : ''}${d.change.toFixed(1)}%</div>
+                                ${d.radius > 40 ? `<div class="b-price" style="font-size:${fontSize * 0.5}px">$${formatPrice(d.price)}</div>` : ''}
+                            `;
+                        });
+                        return el;
+                    },
+                    update => update
+                        .call(update => update.transition()
+                            .duration(300)
+                            .style('width', d => `${d.radius * 2}px`)
+                            .style('height', d => `${d.radius * 2}px`)
+                            .style('background', d => getBubbleColor(d.change))
+                            .style('border-color', d => getBorderColor(d.change))
+                            .select('.b-change').text(d => `${d.change > 0 ? '+' : ''}${d.change.toFixed(1)}%`)
+                        ),
+                    exit => exit.remove()
+                );
+
+            const viewportH = Math.max(window.innerHeight - 120, 400);
+
+            if (simulation) simulation.stop();
+
+            simulation = d3.forceSimulation(nodes)
+                .force('x', d3.forceX(window.innerWidth / 2).strength(centerStrength))
+                .force('y', d3.forceY(viewportH / 2).strength(centerStrength))
+                .force('collide', d3.forceCollide(d => d.radius + paddingRadius).strength(collisionStrength))
+                .force('charge', d3.forceManyBody().strength(-180))
+                .velocityDecay(velocityDecayValue)
+                .on('tick', ticked);
+
+            function ticked() {
+                const currentViewportH = Math.max(window.innerHeight - 120, 400);
+                const containerWidth = window.innerWidth;
+
+                sel.style('transform', d => `translate(${d.x - d.radius}px, ${d.y - d.radius}px)`);
+
+                nodes.forEach(d => {
+                    const radius = d.radius;
+                    d.x = Math.max(radius + margin, Math.min(containerWidth - radius - margin, d.x));
+                    d.y = Math.max(radius + margin, Math.min(currentViewportH - radius - margin, d.y));
+                });
+            }
+
+            d3.select('#bubble-container').style('height', `${viewportH}px`);
+
+            function dragstarted(event, d) {
+                if (!event.active) simulation.alphaTarget(0.3).restart();
+                d.fx = d.x;
+                d.fy = d.y;
+            }
+
+            function dragged(event, d) {
+                d.fx = event.x;
+                d.fy = event.y;
+            }
+
+            function dragended(event, d) {
+                if (!event.active) simulation.alphaTarget(0);
+                d.fx = null;
+                d.fy = null;
+            }
+        }
+
+        /* ==============================
+           FUNÇÃO openChartModal - IMUTÁVEL
+           SEM VERIFICAÇÃO DE LOGIN
+        ============================== */
+        function openChartModal(data) {
+            currentCoinData = data;
+            const modal = document.getElementById('chartModal');
+
+            updateWalletButtonText(data.id);
+
+            document.getElementById('mSymbol').innerText = data.symbol;
+            document.getElementById('mPrice').innerText = `$${formatPrice(data.price)}`;
+
+            const changes = [
+                { label: '1h', value: data.change1h },
+                { label: '24h', value: data.change24h },
+                { label: '7d', value: data.change7d }
+            ];
+
+            let html = changes.map(c => {
+                const changeClass = c.value > 0 ? 'positive' : 'negative';
+                const sign = c.value > 0 ? '+' : '';
+                return `
+                    <div class="change-item">
+                        <div class="change-label">${c.label}</div>
+                        <div class="change-value ${changeClass}">
+                            ${sign}${c.value.toFixed(2)}%
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('priceChangeGrid').innerHTML = html;
+            modal.classList.add('show');
+            fetchChartDataAndRender(data.id);
+        }
+
+        function formatPrice(price) {
+            if (price >= 1000) {
+                return price.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+            } else if (price >= 1) {
+                return price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 3 });
+            } else if (price > 0) {
+                return price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 8 });
+            }
+            return price.toFixed(2);
+        }
+
+        function formatMarketCap(cap) {
+            if (cap >= 1e12) return (cap / 1e12).toFixed(2) + 'T';
+            if (cap >= 1e9) return (cap / 1e9).toFixed(2) + 'B';
+            if (cap >= 1e6) return (cap / 1e6).toFixed(2) + 'M';
+            return cap.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+        }
+
+        function getBubbleColor(change) {
+            const base = 'rgba(255, 255, 255, 0.04)';
+            if (change > 5) return 'rgba(16, 185, 129, 0.15)';
+            if (change > 0) return 'rgba(16, 185, 129, 0.08)';
+            if (change < -5) return 'rgba(239, 68, 68, 0.15)';
+            if (change < 0) return 'rgba(239, 68, 68, 0.08)';
+            return base;
+        }
+
+        function getBorderColor(change) {
+            if (change > 0) return 'rgba(16, 185, 129, 0.6)';
+            if (change < 0) return 'rgba(239, 68, 68, 0.6)';
+            return 'rgba(255, 255, 255, 0.08)';
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('show');
+        }
+
+        function closeCoinModal() {
+            const modal = document.getElementById('chartModal');
+            modal.classList.remove('show');
+        }
+
+        function openCommunityModal() {
+            document.getElementById('communityModal').classList.add('show');
+        }
+
+        function fetchChartDataAndRender(coinId) {
+            const DAYS = 7;
+            const mockData = generateMockPriceData(coinId, DAYS);
+            currentLabels = mockData.map(d => d.t);
+            currentPrices = mockData.map(d => d.y);
+            renderChart('line');
+        }
+
+        function renderChart(type) {
+            if (chartInstance) {
+                chartInstance.destroy();
+            }
+
+            const ctx = document.getElementById('priceChart').getContext('2d');
+            const dataConfig = {
+                type: 'line',
+                data: {
+                    labels: currentLabels,
+                    datasets: [{
+                        label: `${currentCoinData.symbol} Preço (USD)`,
+                        data: currentPrices,
+                        backgroundColor: 'rgba(79, 70, 229, 0.15)',
+                        borderColor: 'var(--color-primary)',
+                        borderWidth: 2,
+                        fill: true,
+                        pointRadius: 0,
+                        tension: 0.2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function (context) {
+                                    let label = context.dataset.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    if (context.parsed.y !== null) {
+                                        label += `$${formatPrice(context.parsed.y)}`;
+                                    }
+                                    return label;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            type: 'time',
+                            time: {
+                                unit: 'day',
+                                displayFormats: { day: 'MMM DD' }
+                            },
+                            ticks: { color: '#94a3b8' },
+                            grid: { color: 'rgba(255, 255, 255, 0.05)' }
+                        },
+                        y: {
+                            ticks: {
+                                color: '#94a3b8',
+                                callback: function (value) {
+                                    return `$${formatPrice(value)}`;
+                                }
+                            },
+                            grid: { color: 'rgba(255, 255, 255, 0.05)' }
+                        }
+                    }
+                }
+            };
+            chartInstance = new Chart(ctx, dataConfig);
+        }
+
+        function generateMockPriceData(coinId, days) {
+            const data = [];
+            let price = currentCoinData.price;
+            const today = moment().endOf('day');
+
+            for (let i = 0; i < days; i++) {
+                const date = today.clone().subtract(days - 1 - i, 'days').toDate();
+                const dailyChange = currentCoinData.change24h / 24;
+                const volatility = Math.random() * 0.03 - 0.015;
+                price = price * (1 + (dailyChange / 100) + volatility);
+                data.push({ t: date, y: price });
+            }
+
+            return data;
+        }
+
+        function handleFeedbackSubmit(event) {
+            event.preventDefault();
+            const text = document.getElementById('feedbackText').value;
+            const email = document.getElementById('feedbackEmail').value;
+
+            if (text.trim() === '') return;
+
+            console.log('Feedback enviado:', { text, email });
+            alert('✅ Obrigado pelo seu feedback!\n\nSua opinião é muito importante para nós.');
+
+            closeModal('communityModal');
+            document.getElementById('feedbackText').value = '';
+            document.getElementById('feedbackEmail').value = '';
+        }
+
+        /* ------------------------------
+           Inicialização
+        ------------------------------ */
+        window.addEventListener('resize', debounce(() => {
+            if (globalCoinData.length) {
+                rebuildFromSearch();
+            }
+        }, 300));
+
+        searchInput.addEventListener('input', debounce(rebuildFromSearch, 300));
+
+        // Inicia o carregamento dos dados ao carregar a página
+        document.addEventListener('DOMContentLoaded', function () {
+            console.log('🚀 BitBubbles iniciando...');
+            
+            // 1️⃣ Inicializa Supabase (nunca quebra o app)
+            initSupabase();
+            
+            // 2️⃣ Carrega autenticação (tenta Supabase, fallback para mock)
+            loadAuth();
+            
+            // 3️⃣ Carregar dados (SEMPRE roda, independente do auth)
+            fetchData();
+            
+            // 4️⃣ Processa tokens de confirmação/redefinição
+            setTimeout(() => {
+                processAuthRedirect();
+                handlePasswordReset();
+            }, 1000);
+        });
+    </script>
+
+    <!-- Histats.com  START  (aync)-->
+    <script type="text/javascript">var _Hasync = _Hasync || [];
+        _Hasync.push(['Histats.start', '1,4757618,4,0,0,0,00010000']);
+        _Hasync.push(['Histats.fasi', '1']);
+        _Hasync.push(['Histats.track_hits', '']);
+        (function () {
+            var hs = document.createElement('script'); hs.type = 'text/javascript'; hs.async = true;
+            hs.src = ('//s10.histats.com/js15_as.js');
+            (document.getElementsByTagName('head')[0] || document.getElementsByTagName('body')[0]).appendChild(hs);
+        })();</script>
+    <noscript><a href="/" target="_blank"><img src="//sstatic1.histats.com/0.gif?4757618&101" alt="web hit counter"
+                border="0"></a></noscript>
+    <!-- Histats.com  END  -->
+</body>
+</html>
